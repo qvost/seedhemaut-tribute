@@ -8,13 +8,13 @@ export const studios = [
   {
     name: 'AZADI RECORDS',
     type: 'INDEPENDENT LABEL',
-    note: 'Label for Bayaan, न and Lunch Break.',
+    note: 'Independent label behind Bayaan, न and Lunch Break.',
     era: '2018 — 2023',
   },
   {
     name: 'SEZ ON THE BEAT',
     type: 'PRODUCER · SAJEEL KAPOOR',
-    note: 'Producer on Bayaan and Nayaab.',
+    note: 'Sajeel Kapoor produced Bayaan and Nayaab.',
     era: 'BAYAAN / NAYAAB',
   },
   {
@@ -40,6 +40,6 @@ export const studios = [
 export const engineering = {
   name: 'THE ENGINEERING ROOM',
   type: 'MIX / MASTER · न',
-  note: 'Bharg Kale, Sez on the Beat, Henry Watkins and Hanish Taneja — credited on the न mixtape release.',
+  note: 'Bharg Kale, Sez on the Beat, Henry Watkins and Hanish Taneja are credited on the न mixtape release.',
   era: 'न · 2021',
 };

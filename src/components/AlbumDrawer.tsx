@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { discography, type Album } from '../data/discography';
 import { AlbumImage } from './AlbumImage';
+import { Panel } from './Panel';
 
 type AlbumDrawerProps = {
   album: Album;
@@ -10,200 +10,116 @@ type AlbumDrawerProps = {
 };
 
 export function AlbumDrawer({ album, onClose, onAlbum }: AlbumDrawerProps) {
+  return (
+    <Panel title={album.title + ' tracklist'} onClose={onClose}>
+      <div className="album-intro">
+        <AlbumImage key={album.title} album={album} />
+        <div>
+          <small>
+            {album.year} · {album.kind} · {album.tracks.length} tracks
+          </small>
+          <h2>{album.title}</h2>
+          <p>{album.label}</p>
+          <a
+            href={'https://music.apple.com/in/album/' + album.apple}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Listen on Apple Music
+          </a>
+        </div>
+      </div>
+      <div className="projects">
+        {discography.map((item) => (
+          <button
+            key={item.title}
+            aria-pressed={item === album}
+            onClick={() => onAlbum(item)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <Tracklist key={album.title} album={album} />
+      <a
+        className="source-link"
+        href={album.source}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Release credits
+      </a>
+    </Panel>
+  );
+}
+
+function Tracklist({ album }: { album: Album }) {
   const [query, setQuery] = useState('');
   const [track, setTrack] = useState<number | null>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const previous = document.activeElement;
-    closeRef.current?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-      if (e.key === 'Tab') {
-        const nodes = Array.from(
-          document.querySelectorAll<HTMLElement>(
-            '.inspector button, .inspector a, .inspector input',
-          ),
-        );
-        const first = nodes[0];
-        const last = nodes.at(-1);
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      if (previous instanceof HTMLElement) {
-        previous.focus();
-      }
-    };
-  }, [onClose]);
-
-  useEffect(() => {
-    setTrack(null);
-    setQuery('');
-  }, [album]);
-
   const filtered = album.tracks
     .map((t, i) => ({ t, i }))
     .filter(({ t }) =>
-      `${t.title} ${t.features}`.toLowerCase().includes(query.toLowerCase()),
+      [t.title, t.features, t.producer]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
     );
 
   return (
-    <motion.div
-      className="modal-shell"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      <button
-        className="scrim"
-        aria-label="Close album inspector"
-        onClick={onClose}
+    <>
+      <input
+        type="search"
+        aria-label="Search tracks and credits"
+        placeholder="Search tracks and credits"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setTrack(null);
+        }}
       />
-
-      <motion.aside
-        className="inspector"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${album.title} tracklist`}
-        data-lenis-prevent
-        initial={{ x: '100%' }}
-        animate={{ x: 0 }}
-        exit={{ x: '100%' }}
-        transition={{ type: 'tween', duration: 0.4 }}
-      >
-        <div className="drawer-top">
-          <span>TRACKLIST</span>
-          <button ref={closeRef} onClick={onClose}>
-            CLOSE ×
-          </button>
-        </div>
-
-        <div className="album-intro">
-          <AlbumImage album={album} />
-          <div>
-            <small>
-              {album.year} / {album.kind}
-            </small>
-            <h2>{album.title}</h2>
-            <p>
-              {album.label}
-              <br />
-              {album.tracks.length} TRACKS
-            </p>
-            <a
-              href={`https://music.apple.com/in/album/${album.apple}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              STREAM ALBUM ↗
-            </a>
-          </div>
-        </div>
-
-        <div className="project-pills">
-          {discography.map((item) => (
+      {filtered.map(({ t, i }) => {
+        const search = encodeURIComponent('Seedhe Maut ' + t.title);
+        return (
+          <div className="track" key={i}>
             <button
-              key={item.title}
-              className={item.title === album.title ? 'selected' : ''}
-              onClick={() => onAlbum(item)}
+              aria-expanded={track === i}
+              onClick={() => setTrack(track === i ? null : i)}
             >
-              {item.title}
-            </button>
-          ))}
-        </div>
-
-        <input
-          aria-label="Search tracks and features"
-          placeholder="SEARCH TRACK / FEATURE…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-
-        <div className="track-heading">
-          <span>TRACK / COLLABORATORS</span>
-          <span>TIME</span>
-        </div>
-
-        {filtered.map(({ t, i }) => (
-          <div className={`track ${track === i ? 'playing' : ''}`} key={i}>
-            <button onClick={() => setTrack(i)}>
-              <span className="track-num">
-                {track === i ? (
-                  <span className="equalizer">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                ) : (
-                  String(i + 1).padStart(2, '0')
-                )}
-              </span>
+              <span>{String(i + 1).padStart(2, '0')}</span>
               <span className="track-title">
                 {t.title}
-                {t.features && <small>WITH {t.features}</small>}
+                {t.features && <small>With {t.features}</small>}
               </span>
-              <span>{t.duration}</span>
+              <span>{t.duration === '—' ? '' : t.duration}</span>
+              <span aria-hidden="true">{track === i ? '−' : '+'}</span>
             </button>
-
             {track === i && (
-              <motion.div
-                className="track-detail"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-              >
-                <p>PRODUCTION / {t.producer}</p>
-                <small>Open full track on Spotify or YouTube</small>
-                <div>
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={`https://open.spotify.com/search/${encodeURIComponent(
-                      `Seedhe Maut ${t.title}`,
-                    )}`}
-                  >
-                    SPOTIFY ↗
-                  </a>
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                      `Seedhe Maut ${t.title}`,
-                    )}`}
-                  >
-                    YOUTUBE ↗
-                  </a>
-                </div>
-              </motion.div>
+              <div className="track-detail">
+                {t.producer !== '—' && <p>Production by {t.producer}</p>}
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={'https://open.spotify.com/search/' + search}
+                >
+                  Spotify
+                </a>
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    'https://www.youtube.com/results?search_query=' + search
+                  }
+                >
+                  YouTube
+                </a>
+              </div>
             )}
           </div>
-        ))}
-
-        {filtered.length === 0 && (
-          <p className="empty">NO TRACKS FOUND.</p>
-        )}
-
-        <a
-          className="source-link"
-          href={album.source}
-          target="_blank"
-          rel="noreferrer"
-        >
-          RELEASE SOURCE / CREDITS ↗
-        </a>
-      </motion.aside>
-    </motion.div>
+        );
+      })}
+      {!filtered.length && (
+        <p role="status">No matches. Try another title or name.</p>
+      )}
+    </>
   );
 }

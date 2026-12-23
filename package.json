@@ -1,5 +1,6 @@
 {
   "name": "seedhe-maut-tribute",
+  "portless": "seedhe-maut",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

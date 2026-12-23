@@ -6,14 +6,14 @@ export function AlbumImage({ album }: { album: Album }) {
 
   if (failed) {
     return (
-      <div className="art-fallback">
+      <span className="art-fallback">
         <span>SEEDHE MAUT</span>
         <b>{album.hindi}</b>
         <small>
           {album.title} / {album.year}
         </small>
-        <small>Artwork unavailable · open source ↗</small>
-      </div>
+        <small>Artwork unavailable</small>
+      </span>
     );
   }
 
